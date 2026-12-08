@@ -1,3 +1,7 @@
+## 1.16.11 - 2026-12-08
+* Restore local file from `.sftp-part` if rename fails after unlink during Remote→Local (avoid wiping the only remaining copy).
+* Exclude `ssh2` test/examples/CI trees from the VSIX.
+
 ## 1.16.10 - 2026-11-26
 * Slim the VSIX: only `ssh2` remains a runtime dependency; other libs stay webpack-bundled and out of the package (~1.4 MB → ~850 KB).
 

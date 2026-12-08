@@ -271,4 +271,51 @@ describe('safe transfer (R2L + SyncBoth)', () => {
     expect(fs.readFileSync(localPath, 'utf8')).toBe('ORIGINAL');
     expect(fs.existsSync(tempPath)).toBe(false);
   });
+
+  test('R2L rename failure after unlink restores from temp', async () => {
+    fillFs({
+      local: {
+        keep: file('ORIGINAL', 1),
+      },
+      remote: {
+        keep: file('NEW-CONTENT', 2),
+      },
+    });
+
+    const localPath = path.join(path.sep, 'local', 'keep');
+    const remotePath = path.join(path.sep, 'remote', 'keep');
+    const tempPath = localPath + TEMP_SUFFIX;
+
+    const flakyLocal = new TrackingFs('local-flaky-rename', localFs);
+    let renameCalls = 0;
+    flakyLocal.rename = async (srcPath: string, destPath: string) => {
+      renameCalls += 1;
+      if (renameCalls === 1) {
+        throw new Error('rename failed');
+      }
+      return localFs.rename(srcPath, destPath);
+    };
+
+    const task = new TransferTask(
+      { fsPath: remotePath, fileSystem: createRemoteFs() },
+      { fsPath: localPath, fileSystem: flakyLocal },
+      {
+        fileType: FileType.File,
+        transferDirection: TransferDirection.REMOTE_TO_LOCAL,
+        transferOption: {
+          atime: Date.now(),
+          mtime: Date.now(),
+          perserveTargetMode: false,
+          fallbackMode: 0o644,
+        },
+      }
+    );
+
+    await expect(task.run()).rejects.toThrow('rename failed');
+    expect(fs.existsSync(localPath) || fs.existsSync(tempPath)).toBe(true);
+    const recovered = fs.existsSync(localPath)
+      ? fs.readFileSync(localPath, 'utf8')
+      : fs.readFileSync(tempPath, 'utf8');
+    expect(recovered).toBe('NEW-CONTENT');
+  });
 });

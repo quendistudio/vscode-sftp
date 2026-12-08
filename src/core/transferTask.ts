@@ -154,6 +154,8 @@ export default class TransferTask implements Task {
     localWriteGuard.beginWrite(target);
     let uploadFd;
     let tempOpened = false;
+    // After unlink(target), temp is the only copy until rename succeeds.
+    let soleCopyIsTemp = false;
 
     try {
       // Open remote stream first — if this fails, the local original is untouched.
@@ -189,10 +191,12 @@ export default class TransferTask implements Task {
 
       try {
         await targetFs.unlink(target);
+        soleCopyIsTemp = true;
       } catch {
         // target may not exist yet
       }
       await targetFs.rename(tempTarget, target);
+      soleCopyIsTemp = false;
       tempOpened = false;
 
       const stat = await targetFs.lstat(target);
@@ -207,10 +211,19 @@ export default class TransferTask implements Task {
         uploadFd = undefined;
       }
       if (tempOpened) {
-        try {
-          await targetFs.unlink(tempTarget);
-        } catch {
-          // ignore unlink errors during cleanup
+        if (soleCopyIsTemp) {
+          // ponytail: restore download as target; if that fails keep .sftp-part
+          try {
+            await targetFs.rename(tempTarget, target);
+          } catch {
+            // leave temp on disk for recovery
+          }
+        } else {
+          try {
+            await targetFs.unlink(tempTarget);
+          } catch {
+            // ignore unlink errors during cleanup
+          }
         }
       }
       throw error;

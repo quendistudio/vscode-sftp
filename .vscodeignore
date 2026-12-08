@@ -23,3 +23,7 @@ INSTALL_DEBUG.md
 **/*.vsix
 **/*.bak*
 # ponytail: only ssh2 is a production dependency; vsce already omits the rest.
+# Drop ssh2 non-runtime trees from the VSIX (test keys/fixtures, examples, CI).
+node_modules/ssh2/test/**
+node_modules/ssh2/examples/**
+node_modules/ssh2/.github/**
