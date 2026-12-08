@@ -2,7 +2,7 @@
 
 > **This is a personal fork** of [Natizyskunk/vscode-sftp](https://github.com/Natizyskunk/vscode-sftp) (itself a fork of [liximomo's SFTP plugin](https://github.com/liximomo/vscode-sftp.git)), published as `quendistudio.qsftp` (Marketplace name must differ from upstream's `sftp`).
 > It focuses on making the file watcher safe to use together with Remote → Local and Sync Both Directions commands. See [What's different in this fork](#whats-different-in-this-fork).
-> Marketplace id: [`quendistudio.qsftp`](https://marketplace.visualstudio.com/items?itemName=quendistudio.qsftp). You can also install from a VSIX (see [Installation](#installation)).
+> Marketplace id: [`quendistudio.qsftp`](https://marketplace.visualstudio.com/items?itemName=quendistudio.qsftp). Also on [Open VSX](https://open-vsx.org/extension/quendistudio/qsftp). You can also install from a VSIX (see [Installation](#installation)).
 
 Upstream (historical, lightly maintained):
 - VS Code marketplace (upstream) : https://marketplace.visualstudio.com/items?itemName=Natizyskunk.sftp <br>
@@ -56,6 +56,9 @@ VSCode-SFTP enables you to add, edit or delete files within a local directory an
 ## Installation
 
 **Uninstall any other SFTP extension first** (`Natizyskunk.sftp`, `liximomo.sftp`). Two SFTP extensions active at once means two watchers, and every change gets uploaded twice.
+
+### From Open VSX
+Install from https://open-vsx.org/extension/quendistudio/qsftp (recommended for Cursor / Open VSX–compatible editors).
 
 ### Build the VSIX
 ```
